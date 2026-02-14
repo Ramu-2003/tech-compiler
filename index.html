@@ -35,6 +35,7 @@
       color: var(--fg);
       margin: 0;
       min-height: 100vh;
+      min-height: 100dvh;
       overflow: hidden;
     }
 
@@ -73,7 +74,7 @@
       resize: none;
       width: 100%;
       height: 100%;
-      padding: 16px;
+      padding: 12px;
       tab-size: 2;
     }
 
@@ -83,8 +84,8 @@
 
     /* Custom scrollbar */
     ::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
+      width: 6px;
+      height: 6px;
     }
 
     ::-webkit-scrollbar-track {
@@ -103,7 +104,7 @@
     /* Tabs */
     .tab-btn {
       position: relative;
-      padding: 10px 20px;
+      padding: 10px 16px;
       font-weight: 500;
       font-size: 13px;
       text-transform: uppercase;
@@ -148,7 +149,7 @@
       background: var(--accent);
       color: var(--bg);
       font-weight: 600;
-      padding: 10px 20px;
+      padding: 10px 16px;
       border: none;
       border-radius: 6px;
       cursor: pointer;
@@ -159,7 +160,7 @@
       transition: all 0.2s ease;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     .btn-primary:hover {
@@ -175,12 +176,12 @@
       background: var(--bg-tertiary);
       color: var(--fg);
       font-weight: 500;
-      padding: 10px 16px;
+      padding: 8px 12px;
       border: 1px solid var(--border);
       border-radius: 6px;
       cursor: pointer;
       font-family: 'Space Grotesk', sans-serif;
-      font-size: 13px;
+      font-size: 12px;
       transition: all 0.2s ease;
       display: flex;
       align-items: center;
@@ -203,12 +204,12 @@
     /* Console */
     .console-area {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 12px;
+      font-size: 11px;
       background: var(--bg);
       color: var(--fg);
-      padding: 12px;
+      padding: 10px;
       overflow-y: auto;
-      max-height: 150px;
+      max-height: 120px;
     }
 
     .console-log { color: var(--fg); }
@@ -222,6 +223,7 @@
       cursor: col-resize;
       transition: background 0.2s ease;
       position: relative;
+      flex-shrink: 0;
     }
 
     .resizer:hover,
@@ -240,6 +242,36 @@
       background: var(--fg-muted);
       border-radius: 1px;
       opacity: 0.5;
+    }
+
+    /* Horizontal resizer for mobile */
+    .resizer-horizontal {
+      height: 8px;
+      width: 100%;
+      background: var(--border);
+      cursor: row-resize;
+      transition: background 0.2s ease;
+      position: relative;
+      flex-shrink: 0;
+      display: none;
+    }
+
+    .resizer-horizontal::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 40px;
+      height: 4px;
+      background: var(--fg-muted);
+      border-radius: 2px;
+      opacity: 0.5;
+    }
+
+    .resizer-horizontal:hover,
+    .resizer-horizontal.dragging {
+      background: var(--accent);
     }
 
     /* Animations */
@@ -289,6 +321,7 @@
       opacity: 0;
       visibility: hidden;
       transition: all 0.3s ease;
+      padding: 16px;
     }
 
     .modal-overlay.active {
@@ -300,9 +333,9 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 24px;
+      padding: 20px;
       max-width: 500px;
-      width: 90%;
+      width: 100%;
       transform: scale(0.9);
       transition: transform 0.3s ease;
     }
@@ -353,10 +386,10 @@
       line-height: 1.7;
       color: var(--fg-muted);
       background: var(--bg);
-      padding: 16px 8px;
+      padding: 12px 6px;
       text-align: right;
       user-select: none;
-      min-width: 40px;
+      min-width: 36px;
       border-right: 1px solid var(--border);
     }
 
@@ -388,6 +421,364 @@
       visibility: visible;
       bottom: calc(100% + 8px);
     }
+
+    /* Header actions container */
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* View toggle buttons for mobile */
+    .view-toggle {
+      display: none;
+    }
+
+    /* ==========================================
+       RESPONSIVE STYLES
+       ========================================== */
+
+    /* Tablet and below */
+    @media (max-width: 1024px) {
+      .btn-primary, .btn-secondary {
+        padding: 8px 12px;
+        font-size: 12px;
+      }
+
+      .btn-primary span.btn-text,
+      .btn-secondary span.btn-text {
+        display: none;
+      }
+
+      .header-actions {
+        gap: 6px;
+      }
+    }
+
+    /* Mobile */
+    @media (max-width: 768px) {
+      body {
+        min-height: 100dvh;
+      }
+
+      /* Header adjustments */
+      header {
+        padding: 12px 16px;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .header-actions {
+        width: 100%;
+        justify-content: space-between;
+        order: 3;
+      }
+
+      .status-indicator {
+        display: none;
+      }
+
+      .btn-primary, .btn-secondary {
+        padding: 10px 14px;
+        font-size: 12px;
+        flex: 1;
+        justify-content: center;
+      }
+
+      .btn-primary span.btn-text,
+      .btn-secondary span.btn-text {
+        display: inline;
+      }
+
+      /* Main content - stack vertically */
+      .main-content {
+        flex-direction: column !important;
+      }
+
+      /* Editor panel */
+      #editorPanel {
+        width: 100% !important;
+        height: 50% !important;
+        min-height: 200px;
+      }
+
+      /* Hide vertical resizer, show horizontal */
+      .resizer {
+        display: none;
+      }
+
+      .resizer-horizontal {
+        display: block;
+      }
+
+      /* Preview panel */
+      .preview-panel {
+        width: 100% !important;
+        height: 50% !important;
+        min-height: 200px;
+      }
+
+      /* Tabs */
+      .tab-btn {
+        padding: 12px 14px;
+        font-size: 12px;
+      }
+
+      /* Code area */
+      .code-area {
+        font-size: 13px;
+        padding: 10px;
+        line-height: 1.6;
+      }
+
+      .line-numbers {
+        font-size: 13px;
+        padding: 10px 6px;
+        line-height: 1.6;
+        min-width: 32px;
+      }
+
+      /* Console */
+      .console-area {
+        max-height: 100px;
+        font-size: 10px;
+      }
+
+      /* Preview header */
+      .preview-header {
+        padding: 8px 12px;
+      }
+
+      .preview-header span {
+        font-size: 10px;
+      }
+
+      /* Footer */
+      footer {
+        padding: 8px 12px;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      footer > div {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .footer-tech {
+        display: none;
+      }
+
+      /* Modal */
+      .modal-content {
+        padding: 16px;
+      }
+
+      .modal-content h3 {
+        font-size: 16px;
+      }
+
+      /* View toggle visible on mobile */
+      .view-toggle {
+        display: flex;
+        gap: 4px;
+      }
+
+      .view-toggle-btn {
+        padding: 6px 12px;
+        font-size: 11px;
+        background: var(--bg-tertiary);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        color: var(--fg-muted);
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+
+      .view-toggle-btn.active {
+        background: var(--accent);
+        color: var(--bg);
+        border-color: var(--accent);
+      }
+
+      /* Hide tooltips on mobile */
+      .tooltip::before {
+        display: none;
+      }
+    }
+
+    /* Small mobile */
+    @media (max-width: 480px) {
+      header {
+        padding: 10px 12px;
+      }
+
+      header h1 {
+        font-size: 14px;
+      }
+
+      header p {
+        font-size: 10px;
+      }
+
+      .logo-icon {
+        width: 36px;
+        height: 36px;
+      }
+
+      .btn-primary, .btn-secondary {
+        padding: 8px 10px;
+        font-size: 11px;
+        gap: 4px;
+      }
+
+      .btn-primary svg, .btn-secondary svg {
+        width: 14px;
+        height: 14px;
+      }
+
+      .tab-btn {
+        padding: 10px 10px;
+        font-size: 11px;
+      }
+
+      .tab-btn span {
+        gap: 4px;
+      }
+
+      .code-area {
+        font-size: 12px;
+        padding: 8px;
+      }
+
+      .line-numbers {
+        font-size: 12px;
+        padding: 8px 4px;
+        min-width: 28px;
+      }
+
+      .console-area {
+        max-height: 80px;
+        font-size: 9px;
+        padding: 8px;
+      }
+
+      footer {
+        font-size: 10px;
+      }
+
+      .modal-content {
+        padding: 14px;
+      }
+
+      .modal-content h3 {
+        font-size: 14px;
+        margin-bottom: 12px;
+      }
+
+      .modal-content .btn-secondary {
+        padding: 10px 12px;
+      }
+    }
+
+    /* Editor only view (mobile) */
+    @media (max-width: 768px) {
+      .editor-only #editorPanel {
+        height: calc(100% - 120px) !important;
+      }
+
+      .editor-only .preview-panel {
+        height: 0 !important;
+        min-height: 0;
+        overflow: hidden;
+      }
+
+      .editor-only .resizer-horizontal {
+        display: none;
+      }
+
+      /* Preview only view */
+      .preview-only #editorPanel {
+        height: 0 !important;
+        min-height: 0;
+        overflow: hidden;
+      }
+
+      .preview-only .preview-panel {
+        height: calc(100% - 120px) !important;
+      }
+
+      .preview-only .resizer-horizontal {
+        display: none;
+      }
+    }
+
+    /* Landscape mobile */
+    @media (max-width: 896px) and (orientation: landscape) {
+      #editorPanel {
+        height: 60% !important;
+      }
+
+      .preview-panel {
+        height: 40% !important;
+      }
+
+      .tab-btn {
+        padding: 8px 12px;
+      }
+
+      .code-area {
+        font-size: 12px;
+        padding: 8px;
+      }
+
+      .line-numbers {
+        font-size: 12px;
+        padding: 8px 4px;
+      }
+    }
+
+    /* Touch device optimizations */
+    @media (hover: none) and (pointer: coarse) {
+      .btn-primary:hover,
+      .btn-secondary:hover {
+        transform: none;
+      }
+
+      .tab-btn:hover {
+        color: var(--fg-muted);
+      }
+
+      /* Larger touch targets */
+      .tab-btn {
+        min-height: 44px;
+      }
+
+      .btn-primary, .btn-secondary {
+        min-height: 44px;
+      }
+
+      button {
+        min-height: 44px;
+      }
+    }
+
+    /* Safe area insets for notched devices */
+    @supports (padding: env(safe-area-inset-bottom)) {
+      footer {
+        padding-bottom: calc(8px + env(safe-area-inset-bottom));
+      }
+
+      header {
+        padding-top: calc(12px + env(safe-area-inset-top));
+      }
+
+      .fullscreen-preview button {
+        top: calc(16px + env(safe-area-inset-top));
+        right: calc(16px + env(safe-area-inset-right));
+      }
+    }
   </style>
 </head>
 <body>
@@ -395,13 +786,13 @@
   <div class="bg-pattern"></div>
 
   <!-- Main container -->
-  <div class="relative z-10 h-screen flex flex-col">
+  <div class="relative z-10 h-screen flex flex-col" id="appContainer">
     
     <!-- Header -->
     <header class="flex items-center justify-between px-6 py-4 border-b border-[--border] bg-[--bg-secondary]/80 backdrop-blur-sm animate-in stagger-1">
       <div class="flex items-center gap-4">
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-[--accent] to-emerald-600 flex items-center justify-center">
+          <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-[--accent] to-emerald-600 flex items-center justify-center logo-icon">
             <svg class="w-6 h-6 text-[--bg]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>
             </svg>
@@ -413,37 +804,44 @@
         </div>
       </div>
       
-      <div class="flex items-center gap-3">
-        <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[--bg-tertiary] border border-[--border]">
+      <div class="header-actions">
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[--bg-tertiary] border border-[--border] status-indicator">
           <div class="status-dot"></div>
-          <span class="text-xs text-[--fg-muted]">Auto-save enabled</span>
+          <span class="text-xs text-[--fg-muted]">Auto-save</span>
         </div>
         
-        <button class="btn-secondary" onclick="clearCode()" data-tooltip="Clear all code">
+        <!-- View toggle for mobile -->
+        <div class="view-toggle">
+          <button class="view-toggle-btn active" data-view="both" onclick="setView('both')">Both</button>
+          <button class="view-toggle-btn" data-view="editor" onclick="setView('editor')">Code</button>
+          <button class="view-toggle-btn" data-view="preview" onclick="setView('preview')">Preview</button>
+        </div>
+        
+        <button class="btn-secondary" onclick="clearCode()" aria-label="Clear all code">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
           </svg>
-          Clear
+          <span class="btn-text">Clear</span>
         </button>
         
-        <button class="btn-secondary" onclick="toggleConsole()">
+        <button class="btn-secondary" onclick="toggleConsole()" aria-label="Toggle console">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
           </svg>
-          Console
+          <span class="btn-text">Console</span>
         </button>
         
-        <button class="btn-primary" onclick="downloadCode()">
+        <button class="btn-primary" onclick="downloadCode()" aria-label="Download code">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
           </svg>
-          Download
+          <span class="btn-text">Download</span>
         </button>
       </div>
     </header>
 
     <!-- Main content -->
-    <div class="flex-1 flex overflow-hidden">
+    <div class="flex-1 flex overflow-hidden main-content">
       
       <!-- Editor panel -->
       <div id="editorPanel" class="flex flex-col bg-[--bg-secondary] animate-in stagger-2" style="width: 50%;">
@@ -469,13 +867,13 @@
             </span>
           </button>
           
-          <div class="ml-auto px-4 flex items-center gap-2">
-            <button class="p-2 rounded hover:bg-[--bg-tertiary] transition-colors tooltip" data-tooltip="Format code" onclick="formatCode()">
+          <div class="ml-auto px-3 flex items-center gap-1">
+            <button class="p-2 rounded hover:bg-[--bg-tertiary] transition-colors" onclick="formatCode()" aria-label="Format code">
               <svg class="w-4 h-4 text-[--fg-muted]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"/>
               </svg>
             </button>
-            <button class="p-2 rounded hover:bg-[--bg-tertiary] transition-colors tooltip" data-tooltip="Copy code" onclick="copyCode()">
+            <button class="p-2 rounded hover:bg-[--bg-tertiary] transition-colors" onclick="copyCode()" aria-label="Copy code">
               <svg class="w-4 h-4 text-[--fg-muted]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
               </svg>
@@ -492,6 +890,7 @@
               class="code-area" 
               spellcheck="false"
               placeholder="Start coding..."
+              aria-label="Code editor"
             ></textarea>
           </div>
         </div>
@@ -502,18 +901,21 @@
             <span class="text-xs font-medium text-[--fg-muted] uppercase tracking-wider">Console Output</span>
             <button class="text-xs text-[--fg-muted] hover:text-[--fg] transition-colors" onclick="clearConsole()">Clear</button>
           </div>
-          <div class="console-area" id="consoleOutput"></div>
+          <div class="console-area" id="consoleOutput" aria-live="polite"></div>
         </div>
       </div>
 
-      <!-- Resizer -->
+      <!-- Vertical Resizer (desktop) -->
       <div class="resizer" id="resizer"></div>
+      
+      <!-- Horizontal Resizer (mobile) -->
+      <div class="resizer-horizontal" id="resizerHorizontal"></div>
 
       <!-- Preview panel -->
-      <div class="flex-1 flex flex-col bg-[--bg-tertiary] animate-in stagger-3">
+      <div class="flex-1 flex flex-col bg-[--bg-tertiary] animate-in stagger-3 preview-panel">
         
         <!-- Preview header -->
-        <div class="flex items-center justify-between px-4 py-2 border-b border-[--border] bg-[--bg]">
+        <div class="flex items-center justify-between px-4 py-2 border-b border-[--border] bg-[--bg] preview-header">
           <span class="text-xs font-medium text-[--fg-muted] uppercase tracking-wider">Live Preview</span>
           <div class="flex items-center gap-2">
             <button class="btn-secondary text-xs py-1.5" onclick="runCode()">
@@ -521,27 +923,27 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
               </svg>
-              Run
+              <span class="btn-text">Run</span>
             </button>
             <button class="btn-secondary text-xs py-1.5" onclick="toggleFullscreen()">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
               </svg>
-              Maximize
+              <span class="btn-text">Max</span>
             </button>
           </div>
         </div>
         
         <!-- Preview iframe -->
         <div class="flex-1 overflow-hidden bg-white">
-          <iframe id="previewFrame" class="preview-frame" sandbox="allow-scripts allow-modals"></iframe>
+          <iframe id="previewFrame" class="preview-frame" sandbox="allow-scripts allow-modals" title="Code preview"></iframe>
         </div>
       </div>
     </div>
 
     <!-- Footer status bar -->
     <footer class="flex items-center justify-between px-4 py-2 border-t border-[--border] bg-[--bg-secondary]/80 text-xs text-[--fg-muted]">
-      <div class="flex items-center gap-4">
+      <div class="flex items-center gap-4 footer-tech">
         <span>HTML5</span>
         <span>CSS3</span>
         <span>ES6+</span>
@@ -556,19 +958,19 @@
 
   <!-- Fullscreen preview -->
   <div class="fullscreen-preview" id="fullscreenPreview">
-    <button class="absolute top-4 right-4 z-10 btn-secondary" onclick="toggleFullscreen()">
+    <button class="absolute top-4 right-4 z-10 btn-secondary" onclick="toggleFullscreen()" aria-label="Close fullscreen">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
       </svg>
       Close
     </button>
-    <iframe id="fullscreenFrame" class="w-full h-full border-none" sandbox="allow-scripts allow-modals"></iframe>
+    <iframe id="fullscreenFrame" class="w-full h-full border-none" sandbox="allow-scripts allow-modals" title="Fullscreen preview"></iframe>
   </div>
 
   <!-- Download modal -->
-  <div class="modal-overlay" id="downloadModal">
+  <div class="modal-overlay" id="downloadModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-content">
-      <h3 class="text-lg font-bold mb-4">Download Options</h3>
+      <h3 id="modalTitle" class="text-lg font-bold mb-4">Download Options</h3>
       <div class="space-y-3">
         <button class="w-full btn-secondary justify-center" onclick="downloadAs('single')">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -580,7 +982,7 @@
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/>
           </svg>
-          Download as separate files (ZIP)
+          Download as separate files
         </button>
       </div>
       <button class="mt-4 w-full text-sm text-[--fg-muted] hover:text-[--fg] transition-colors" onclick="closeModal()">Cancel</button>
@@ -687,6 +1089,8 @@ document.addEventListener('DOMContentLoaded', () => {
     let currentTab = 'html';
     let autoRunTimeout = null;
     let consoleVisible = false;
+    let currentView = 'both';
+    let isMobile = window.innerWidth <= 768;
 
     // DOM Elements - Initialize after DOM is ready
     let editor, lineNumbers, previewFrame, fullscreenFrame, consolePanel, consoleOutput;
@@ -710,8 +1114,9 @@ document.addEventListener('DOMContentLoaded', () => {
       editor.addEventListener('keydown', handleKeydown);
       editor.addEventListener('scroll', syncScroll);
 
-      // Set up resizer
+      // Set up resizers
       initResizer();
+      initHorizontalResizer();
 
       // Add entrance animations
       setTimeout(() => {
@@ -719,7 +1124,45 @@ document.addEventListener('DOMContentLoaded', () => {
           el.style.opacity = '1';
         });
       }, 100);
+
+      // Handle resize
+      window.addEventListener('resize', handleResize);
+      handleResize();
     });
+
+    // Handle window resize
+    function handleResize() {
+      isMobile = window.innerWidth <= 768;
+      
+      // Reset view on desktop
+      if (!isMobile) {
+        setView('both');
+      }
+    }
+
+    // Set view mode (mobile)
+    function setView(view) {
+      currentView = view;
+      const container = document.getElementById('appContainer');
+      
+      // Update toggle buttons
+      document.querySelectorAll('.view-toggle-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === view);
+      });
+      
+      // Apply view class
+      container.classList.remove('editor-only', 'preview-only');
+      if (view === 'editor') {
+        container.classList.add('editor-only');
+      } else if (view === 'preview') {
+        container.classList.add('preview-only');
+      }
+      
+      // Re-run code when switching to preview
+      if (view === 'preview') {
+        runCode();
+      }
+    }
 
     // Switch between tabs
     function switchTab(lang) {
@@ -776,27 +1219,35 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Sync scroll between editor and line numbers
     function syncScroll() {
-      lineNumbers.style.transform = `translateY(-${editor.scrollTop}px)`;
+      if (lineNumbers) {
+        lineNumbers.style.transform = `translateY(-${editor.scrollTop}px)`;
+      }
     }
 
     // Update line numbers
     function updateLineNumbers() {
+      if (!editor || !lineNumbers) return;
       const lines = editor.value.split('\n').length;
       lineNumbers.innerHTML = Array.from({ length: lines }, (_, i) => i + 1).join('<br>');
     }
 
     // Update stats
     function updateStats() {
+      if (!editor) return;
       const chars = editor.value.length;
       const lines = editor.value.split('\n').length;
-      document.getElementById('charCount').textContent = chars + ' characters';
-      document.getElementById('lineCount').textContent = lines + ' lines';
+      const charCountEl = document.getElementById('charCount');
+      const lineCountEl = document.getElementById('lineCount');
+      if (charCountEl) charCountEl.textContent = chars + ' characters';
+      if (lineCountEl) lineCountEl.textContent = lines + ' lines';
     }
 
     // Run code in preview
     function runCode() {
       // Save current code first
-      codeStore[currentTab] = editor.value;
+      if (editor) {
+        codeStore[currentTab] = editor.value;
+      }
       
       // Combine HTML, CSS, JS
       const html = codeStore.html;
@@ -829,23 +1280,26 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       
       // Update preview
-      previewFrame.srcdoc = combined;
-      fullscreenFrame.srcdoc = combined;
+      if (previewFrame) previewFrame.srcdoc = combined;
+      if (fullscreenFrame) fullscreenFrame.srcdoc = combined;
     }
 
     // Toggle console
     function toggleConsole() {
       consoleVisible = !consoleVisible;
-      consolePanel.classList.toggle('hidden', !consoleVisible);
+      if (consolePanel) {
+        consolePanel.classList.toggle('hidden', !consoleVisible);
+      }
     }
 
     // Clear console
     function clearConsole() {
-      consoleOutput.innerHTML = '';
+      if (consoleOutput) consoleOutput.innerHTML = '';
     }
 
     // Log to console
     function logToConsole(message, type = 'log') {
+      if (!consoleOutput) return;
       const div = document.createElement('div');
       div.className = 'console-' + type;
       div.textContent = `[${type}] ${message}`;
@@ -859,7 +1313,7 @@ document.addEventListener('DOMContentLoaded', () => {
         codeStore.html = '<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n  <title>My Project</title>\n</head>\n<body>\n  \n</body>\n</html>';
         codeStore.css = '';
         codeStore.js = '';
-        editor.value = codeStore[currentTab];
+        if (editor) editor.value = codeStore[currentTab];
         updateLineNumbers();
         runCode();
       }
@@ -867,9 +1321,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Format code (basic indentation)
     function formatCode() {
-      // Basic formatting - in production, use prettier or similar
+      if (!editor) return;
       let code = editor.value;
-      // Simple formatting improvement
       code = code.replace(/\n\s*\n\s*\n/g, '\n\n');
       editor.value = code;
       handleInput();
@@ -877,38 +1330,38 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Copy code
     function copyCode() {
+      if (!editor) return;
       navigator.clipboard.writeText(editor.value).then(() => {
-        // Show feedback
-        const btn = event.target.closest('button');
-        const originalColor = btn.style.color;
-        btn.style.color = 'var(--accent)';
-        setTimeout(() => btn.style.color = originalColor, 1000);
+        // Visual feedback could be added here
       });
     }
 
     // Toggle fullscreen preview
     function toggleFullscreen() {
       const fs = document.getElementById('fullscreenPreview');
-      fs.classList.toggle('active');
+      if (fs) fs.classList.toggle('active');
     }
 
     // Download code
     function downloadCode() {
-      document.getElementById('downloadModal').classList.add('active');
+      const modal = document.getElementById('downloadModal');
+      if (modal) modal.classList.add('active');
     }
 
     // Close modal
     function closeModal() {
-      document.getElementById('downloadModal').classList.remove('active');
+      const modal = document.getElementById('downloadModal');
+      if (modal) modal.classList.remove('active');
     }
 
     // Download as specific format
     function downloadAs(format) {
       // Save current code
-      codeStore[currentTab] = editor.value;
+      if (editor) {
+        codeStore[currentTab] = editor.value;
+      }
       
       if (format === 'single') {
-        // Download as single HTML file
         const html = codeStore.html;
         const css = codeStore.css;
         const js = codeStore.js;
@@ -929,7 +1382,6 @@ document.addEventListener('DOMContentLoaded', () => {
         
         downloadFile(combined, 'project.html', 'text/html');
       } else {
-        // Download as separate files
         downloadFile(codeStore.html, 'index.html', 'text/html');
         downloadFile(codeStore.css, 'style.css', 'text/css');
         downloadFile(codeStore.js, 'script.js', 'text/javascript');
@@ -951,10 +1403,12 @@ document.addEventListener('DOMContentLoaded', () => {
       URL.revokeObjectURL(url);
     }
 
-    // Initialize resizer
+    // Initialize vertical resizer (desktop)
     function initResizer() {
       const resizer = document.getElementById('resizer');
       const editorPanel = document.getElementById('editorPanel');
+      if (!resizer || !editorPanel) return;
+      
       let isResizing = false;
       
       resizer.addEventListener('mousedown', (e) => {
@@ -982,6 +1436,59 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
+    // Initialize horizontal resizer (mobile)
+    function initHorizontalResizer() {
+      const resizer = document.getElementById('resizerHorizontal');
+      const editorPanel = document.getElementById('editorPanel');
+      if (!resizer || !editorPanel) return;
+      
+      let isResizing = false;
+      let startY = 0;
+      let startHeight = 0;
+      
+      resizer.addEventListener('touchstart', (e) => {
+        isResizing = true;
+        startY = e.touches[0].clientY;
+        startHeight = editorPanel.offsetHeight;
+        resizer.classList.add('dragging');
+      }, { passive: true });
+      
+      resizer.addEventListener('mousedown', (e) => {
+        isResizing = true;
+        startY = e.clientY;
+        startHeight = editorPanel.offsetHeight;
+        resizer.classList.add('dragging');
+        document.body.style.userSelect = 'none';
+      });
+      
+      document.addEventListener('touchmove', (e) => {
+        if (!isResizing) return;
+        
+        const deltaY = e.touches[0].clientY - startY;
+        const newHeight = Math.max(150, Math.min(startHeight + deltaY, window.innerHeight - 250));
+        editorPanel.style.height = newHeight + 'px';
+      }, { passive: true });
+      
+      document.addEventListener('mousemove', (e) => {
+        if (!isResizing) return;
+        
+        const deltaY = e.clientY - startY;
+        const newHeight = Math.max(150, Math.min(startHeight + deltaY, window.innerHeight - 250));
+        editorPanel.style.height = newHeight + 'px';
+      });
+      
+      document.addEventListener('touchend', () => {
+        isResizing = false;
+        resizer.classList.remove('dragging');
+      });
+      
+      document.addEventListener('mouseup', () => {
+        isResizing = false;
+        resizer.classList.remove('dragging');
+        document.body.style.userSelect = '';
+      });
+    }
+
     // Close modal on outside click
     document.addEventListener('click', (e) => {
       const modal = document.getElementById('downloadModal');
@@ -995,7 +1502,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (e.key === 'Escape') {
         closeModal();
         const fs = document.getElementById('fullscreenPreview');
-        fs.classList.remove('active');
+        if (fs) fs.classList.remove('active');
       }
     });
   </script>
