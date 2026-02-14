@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tech Compiler - Online Code Editor</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --bg-secondary: #12121a;
+      --bg-tertiary: #1a1a25;
+      --fg: #e8e8ed;
+      --fg-muted: #6b6b7a;
+      --accent: #00d4aa;
+      --accent-dim: #00d4aa33;
+      --accent-glow: #00d4aa66;
+      --border: #2a2a3a;
+      --error: #ff4757;
+      --warning: #ffa502;
+      --html-color: #e34c26;
+      --css-color: #264de4;
+      --js-color: #f7df1e;
+      --card: #16161f;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Space Grotesk', sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      margin: 0;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Background pattern */
+    .bg-pattern {
+      position: fixed;
+      inset: 0;
+      background-image: 
+        radial-gradient(circle at 20% 80%, var(--accent-dim) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(100, 100, 255, 0.1) 0%, transparent 50%),
+        linear-gradient(var(--bg) 1px, transparent 1px),
+        linear-gradient(90deg, var(--bg) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 50px 50px, 50px 50px;
+      background-position: 0 0, 0 0, -1px -1px, -1px -1px;
+      opacity: 0.5;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .bg-pattern::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 0%, var(--bg) 100%);
+    }
+
+    /* Code editor styling */
+    .code-area {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      line-height: 1.7;
+      background: var(--bg-secondary);
+      color: var(--fg);
+      border: none;
+      outline: none;
+      resize: none;
+      width: 100%;
+      height: 100%;
+      padding: 16px;
+      tab-size: 2;
+    }
+
+    .code-area::placeholder {
+      color: var(--fg-muted);
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg-secondary);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--fg-muted);
+    }
+
+    /* Tabs */
+    .tab-btn {
+      position: relative;
+      padding: 10px 20px;
+      font-weight: 500;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--fg-muted);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 2px;
+      background: var(--accent);
+      transition: width 0.3s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--fg);
+    }
+
+    .tab-btn.active {
+      color: var(--fg);
+    }
+
+    .tab-btn.active::after {
+      width: 100%;
+    }
+
+    .tab-btn[data-lang="html"].active { --accent: var(--html-color); }
+    .tab-btn[data-lang="css"].active { --accent: var(--css-color); }
+    .tab-btn[data-lang="js"].active { --accent: var(--js-color); }
+
+    /* Buttons */
+    .btn-primary {
+      background: var(--accent);
+      color: var(--bg);
+      font-weight: 600;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px var(--accent-glow);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      background: var(--bg-tertiary);
+      color: var(--fg);
+      font-weight: 500;
+      padding: 10px 16px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13px;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-secondary:hover {
+      background: var(--border);
+      border-color: var(--fg-muted);
+    }
+
+    /* Preview iframe */
+    .preview-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: white;
+    }
+
+    /* Console */
+    .console-area {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      background: var(--bg);
+      color: var(--fg);
+      padding: 12px;
+      overflow-y: auto;
+      max-height: 150px;
+    }
+
+    .console-log { color: var(--fg); }
+    .console-error { color: var(--error); }
+    .console-warn { color: var(--warning); }
+
+    /* Resizer */
+    .resizer {
+      width: 6px;
+      background: var(--border);
+      cursor: col-resize;
+      transition: background 0.2s ease;
+      position: relative;
+    }
+
+    .resizer:hover,
+    .resizer.dragging {
+      background: var(--accent);
+    }
+
+    .resizer::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 2px;
+      height: 40px;
+      background: var(--fg-muted);
+      border-radius: 1px;
+      opacity: 0.5;
+    }
+
+    /* Animations */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .animate-in {
+      animation: fadeInUp 0.5s ease forwards;
+    }
+
+    .stagger-1 { animation-delay: 0.1s; opacity: 0; }
+    .stagger-2 { animation-delay: 0.2s; opacity: 0; }
+    .stagger-3 { animation-delay: 0.3s; opacity: 0; }
+
+    /* Status indicator */
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-content {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      max-width: 500px;
+      width: 90%;
+      transform: scale(0.9);
+      transition: transform 0.3s ease;
+    }
+
+    .modal-overlay.active .modal-content {
+      transform: scale(1);
+    }
+
+    /* Fullscreen preview */
+    .fullscreen-preview {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: white;
+      display: none;
+    }
+
+    .fullscreen-preview.active {
+      display: block;
+    }
+
+    /* Focus states */
+    button:focus-visible,
+    .code-area:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* Line numbers */
+    .editor-container {
+      display: flex;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .line-numbers {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--fg-muted);
+      background: var(--bg);
+      padding: 16px 8px;
+      text-align: right;
+      user-select: none;
+      min-width: 40px;
+      border-right: 1px solid var(--border);
+    }
+
+    /* Tooltip */
+    .tooltip {
+      position: relative;
+    }
+
+    .tooltip::before {
+      content: attr(data-tooltip);
+      position: absolute;
+      bottom: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 6px 10px;
+      background: var(--fg);
+      color: var(--bg);
+      font-size: 11px;
+      border-radius: 4px;
+      white-space: nowrap;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.2s ease;
+      pointer-events: none;
+    }
+
+    .tooltip:hover::before {
+      opacity: 1;
+      visibility: visible;
+      bottom: calc(100% + 8px);
+    }
+  </style>
+</head>
+<body>
+  <!-- Background pattern -->
+  <div class="bg-pattern"></div>
+
+  <!-- Main container -->
+  <div class="relative z-10 h-screen flex flex-col">
+    
+    <!-- Header -->
+    <header class="flex items-center justify-between px-6 py-4 border-b border-[--border] bg-[--bg-secondary]/80 backdrop-blur-sm animate-in stagger-1">
+      <div class="flex items-center gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-[--accent] to-emerald-600 flex items-center justify-center">
+            <svg class="w-6 h-6 text-[--bg]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg font-bold tracking-tight">Tech Compiler</h1>
+            <p class="text-xs text-[--fg-muted]">Online Code Editor</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[--bg-tertiary] border border-[--border]">
+          <div class="status-dot"></div>
+          <span class="text-xs text-[--fg-muted]">Auto-save enabled</span>
+        </div>
+        
+        <button class="btn-secondary" onclick="clearCode()" data-tooltip="Clear all code">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+          </svg>
+          Clear
+        </button>
+        
+        <button class="btn-secondary" onclick="toggleConsole()">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+          </svg>
+          Console
+        </button>
+        
+        <button class="btn-primary" onclick="downloadCode()">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+          </svg>
+          Download
+        </button>
+      </div>
+    </header>
+
+    <!-- Main content -->
+    <div class="flex-1 flex overflow-hidden">
+      
+      <!-- Editor panel -->
+      <div id="editorPanel" class="flex flex-col bg-[--bg-secondary] animate-in stagger-2" style="width: 50%;">
+        
+        <!-- Tabs -->
+        <div class="flex items-center border-b border-[--border] bg-[--bg]">
+          <button class="tab-btn active" data-lang="html" onclick="switchTab('html')">
+            <span class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-[--html-color]"></span>
+              HTML
+            </span>
+          </button>
+          <button class="tab-btn" data-lang="css" onclick="switchTab('css')">
+            <span class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-[--css-color]"></span>
+              CSS
+            </span>
+          </button>
+          <button class="tab-btn" data-lang="js" onclick="switchTab('js')">
+            <span class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-[--js-color]"></span>
+              JavaScript
+            </span>
+          </button>
+          
+          <div class="ml-auto px-4 flex items-center gap-2">
+            <button class="p-2 rounded hover:bg-[--bg-tertiary] transition-colors tooltip" data-tooltip="Format code" onclick="formatCode()">
+              <svg class="w-4 h-4 text-[--fg-muted]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"/>
+              </svg>
+            </button>
+            <button class="p-2 rounded hover:bg-[--bg-tertiary] transition-colors tooltip" data-tooltip="Copy code" onclick="copyCode()">
+              <svg class="w-4 h-4 text-[--fg-muted]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+        
+        <!-- Code editor -->
+        <div class="flex-1 overflow-hidden">
+          <div class="editor-container h-full">
+            <div class="line-numbers" id="lineNumbers">1</div>
+            <textarea 
+              id="codeEditor" 
+              class="code-area" 
+              spellcheck="false"
+              placeholder="Start coding..."
+            ></textarea>
+          </div>
+        </div>
+        
+        <!-- Console -->
+        <div id="consolePanel" class="border-t border-[--border] hidden">
+          <div class="flex items-center justify-between px-4 py-2 bg-[--bg] border-b border-[--border]">
+            <span class="text-xs font-medium text-[--fg-muted] uppercase tracking-wider">Console Output</span>
+            <button class="text-xs text-[--fg-muted] hover:text-[--fg] transition-colors" onclick="clearConsole()">Clear</button>
+          </div>
+          <div class="console-area" id="consoleOutput"></div>
+        </div>
+      </div>
+
+      <!-- Resizer -->
+      <div class="resizer" id="resizer"></div>
+
+      <!-- Preview panel -->
+      <div class="flex-1 flex flex-col bg-[--bg-tertiary] animate-in stagger-3">
+        
+        <!-- Preview header -->
+        <div class="flex items-center justify-between px-4 py-2 border-b border-[--border] bg-[--bg]">
+          <span class="text-xs font-medium text-[--fg-muted] uppercase tracking-wider">Live Preview</span>
+          <div class="flex items-center gap-2">
+            <button class="btn-secondary text-xs py-1.5" onclick="runCode()">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+              Run
+            </button>
+            <button class="btn-secondary text-xs py-1.5" onclick="toggleFullscreen()">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+              </svg>
+              Maximize
+            </button>
+          </div>
+        </div>
+        
+        <!-- Preview iframe -->
+        <div class="flex-1 overflow-hidden bg-white">
+          <iframe id="previewFrame" class="preview-frame" sandbox="allow-scripts allow-modals"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer status bar -->
+    <footer class="flex items-center justify-between px-4 py-2 border-t border-[--border] bg-[--bg-secondary]/80 text-xs text-[--fg-muted]">
+      <div class="flex items-center gap-4">
+        <span>HTML5</span>
+        <span>CSS3</span>
+        <span>ES6+</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <span id="charCount">0 characters</span>
+        <span id="lineCount">0 lines</span>
+        <span>Tech Compiler v1.0</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Fullscreen preview -->
+  <div class="fullscreen-preview" id="fullscreenPreview">
+    <button class="absolute top-4 right-4 z-10 btn-secondary" onclick="toggleFullscreen()">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+      </svg>
+      Close
+    </button>
+    <iframe id="fullscreenFrame" class="w-full h-full border-none" sandbox="allow-scripts allow-modals"></iframe>
+  </div>
+
+  <!-- Download modal -->
+  <div class="modal-overlay" id="downloadModal">
+    <div class="modal-content">
+      <h3 class="text-lg font-bold mb-4">Download Options</h3>
+      <div class="space-y-3">
+        <button class="w-full btn-secondary justify-center" onclick="downloadAs('single')">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+          Download as single HTML file
+        </button>
+        <button class="w-full btn-secondary justify-center" onclick="downloadAs('separate')">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/>
+          </svg>
+          Download as separate files (ZIP)
+        </button>
+      </div>
+      <button class="mt-4 w-full text-sm text-[--fg-muted] hover:text-[--fg] transition-colors" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+
+  <script>
+    // Initialize code storage
+    const codeStore = {
+      html: `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Project</title>
+</head>
+<body>
+  <div class="container">
+    <h1>Welcome to Tech Compiler</h1>
+    <p>Start building something amazing!</p>
+    <button id="actionBtn">Click Me</button>
+  </div>
+</body>
+</html>`,
+      css: `* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+}
+
+.container {
+  text-align: center;
+  padding: 3rem;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 20px;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+h1 {
+  font-size: 2.5rem;
+  color: #00d4aa;
+  margin-bottom: 1rem;
+  text-shadow: 0 0 30px rgba(0, 212, 170, 0.5);
+}
+
+p {
+  color: rgba(255, 255, 255, 0.7);
+  margin-bottom: 2rem;
+  font-size: 1.1rem;
+}
+
+button {
+  padding: 12px 32px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #1a1a2e;
+  background: linear-gradient(135deg, #00d4aa 0%, #00b894 100%);
+  border: none;
+  border-radius: 30px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(0, 212, 170, 0.3);
+}
+
+button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(0, 212, 170, 0.5);
+}
+
+button:active {
+  transform: translateY(-1px);
+}`,
+      js: `// Interactive functionality
+document.addEventListener('DOMContentLoaded', () => {
+  const btn = document.getElementById('actionBtn');
+  let clickCount = 0;
+  
+  btn.addEventListener('click', () => {
+    clickCount++;
+    console.log('Button clicked! Count:', clickCount);
+    
+    btn.textContent = 'Clicked ' + clickCount + 'x';
+    btn.style.background = 'linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%)';
+    
+    setTimeout(() => {
+      btn.style.background = 'linear-gradient(135deg, #00d4aa 0%, #00b894 100%)';
+    }, 300);
+  });
+  
+  console.log('Tech Compiler - Ready!');
+});`
+    };
+
+    let currentTab = 'html';
+    let autoRunTimeout = null;
+    let consoleVisible = false;
+
+    // DOM Elements - Initialize after DOM is ready
+    let editor, lineNumbers, previewFrame, fullscreenFrame, consolePanel, consoleOutput;
+
+    // Initialize on DOM load
+    document.addEventListener('DOMContentLoaded', () => {
+      editor = document.getElementById('codeEditor');
+      lineNumbers = document.getElementById('lineNumbers');
+      previewFrame = document.getElementById('previewFrame');
+      fullscreenFrame = document.getElementById('fullscreenFrame');
+      consolePanel = document.getElementById('consolePanel');
+      consoleOutput = document.getElementById('consoleOutput');
+
+      // Initialize editor
+      editor.value = codeStore.html;
+      updateLineNumbers();
+      runCode();
+
+      // Set up event listeners
+      editor.addEventListener('input', handleInput);
+      editor.addEventListener('keydown', handleKeydown);
+      editor.addEventListener('scroll', syncScroll);
+
+      // Set up resizer
+      initResizer();
+
+      // Add entrance animations
+      setTimeout(() => {
+        document.querySelectorAll('.animate-in').forEach(el => {
+          el.style.opacity = '1';
+        });
+      }, 100);
+    });
+
+    // Switch between tabs
+    function switchTab(lang) {
+      // Save current code
+      codeStore[currentTab] = editor.value;
+      
+      // Update tab buttons
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.lang === lang);
+      });
+      
+      // Load new code
+      currentTab = lang;
+      editor.value = codeStore[lang];
+      updateLineNumbers();
+      editor.focus();
+    }
+
+    // Handle input changes
+    function handleInput() {
+      codeStore[currentTab] = editor.value;
+      updateLineNumbers();
+      updateStats();
+      
+      // Auto-run with debounce
+      clearTimeout(autoRunTimeout);
+      autoRunTimeout = setTimeout(runCode, 500);
+    }
+
+    // Handle keyboard shortcuts
+    function handleKeydown(e) {
+      // Tab key for indentation
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const start = editor.selectionStart;
+        const end = editor.selectionEnd;
+        editor.value = editor.value.substring(0, start) + '  ' + editor.value.substring(end);
+        editor.selectionStart = editor.selectionEnd = start + 2;
+        handleInput();
+      }
+      
+      // Ctrl/Cmd + Enter to run
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        runCode();
+      }
+      
+      // Ctrl/Cmd + S to download
+      if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+        e.preventDefault();
+        downloadCode();
+      }
+    }
+
+    // Sync scroll between editor and line numbers
+    function syncScroll() {
+      lineNumbers.style.transform = `translateY(-${editor.scrollTop}px)`;
+    }
+
+    // Update line numbers
+    function updateLineNumbers() {
+      const lines = editor.value.split('\n').length;
+      lineNumbers.innerHTML = Array.from({ length: lines }, (_, i) => i + 1).join('<br>');
+    }
+
+    // Update stats
+    function updateStats() {
+      const chars = editor.value.length;
+      const lines = editor.value.split('\n').length;
+      document.getElementById('charCount').textContent = chars + ' characters';
+      document.getElementById('lineCount').textContent = lines + ' lines';
+    }
+
+    // Run code in preview
+    function runCode() {
+      // Save current code first
+      codeStore[currentTab] = editor.value;
+      
+      // Combine HTML, CSS, JS
+      const html = codeStore.html;
+      const css = codeStore.css;
+      const js = codeStore.js;
+      
+      // Inject CSS and JS into HTML
+      let combined = html;
+      
+      // Inject CSS
+      if (css.trim()) {
+        const styleTag = `<style>\n${css}\n</style>`;
+        if (combined.includes('</head>')) {
+          combined = combined.replace('</head>', styleTag + '\n</head>');
+        } else if (combined.includes('<body>')) {
+          combined = combined.replace('<body>', styleTag + '\n<body>');
+        } else {
+          combined = styleTag + '\n' + combined;
+        }
+      }
+      
+      // Inject JS
+      if (js.trim()) {
+        const scriptTag = `<script>\n${js}\n<\/script>`;
+        if (combined.includes('</body>')) {
+          combined = combined.replace('</body>', scriptTag + '\n</body>');
+        } else {
+          combined = combined + '\n' + scriptTag;
+        }
+      }
+      
+      // Update preview
+      previewFrame.srcdoc = combined;
+      fullscreenFrame.srcdoc = combined;
+    }
+
+    // Toggle console
+    function toggleConsole() {
+      consoleVisible = !consoleVisible;
+      consolePanel.classList.toggle('hidden', !consoleVisible);
+    }
+
+    // Clear console
+    function clearConsole() {
+      consoleOutput.innerHTML = '';
+    }
+
+    // Log to console
+    function logToConsole(message, type = 'log') {
+      const div = document.createElement('div');
+      div.className = 'console-' + type;
+      div.textContent = `[${type}] ${message}`;
+      consoleOutput.appendChild(div);
+      consoleOutput.scrollTop = consoleOutput.scrollHeight;
+    }
+
+    // Clear all code
+    function clearCode() {
+      if (confirm('Are you sure you want to clear all code? This cannot be undone.')) {
+        codeStore.html = '<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n  <title>My Project</title>\n</head>\n<body>\n  \n</body>\n</html>';
+        codeStore.css = '';
+        codeStore.js = '';
+        editor.value = codeStore[currentTab];
+        updateLineNumbers();
+        runCode();
+      }
+    }
+
+    // Format code (basic indentation)
+    function formatCode() {
+      // Basic formatting - in production, use prettier or similar
+      let code = editor.value;
+      // Simple formatting improvement
+      code = code.replace(/\n\s*\n\s*\n/g, '\n\n');
+      editor.value = code;
+      handleInput();
+    }
+
+    // Copy code
+    function copyCode() {
+      navigator.clipboard.writeText(editor.value).then(() => {
+        // Show feedback
+        const btn = event.target.closest('button');
+        const originalColor = btn.style.color;
+        btn.style.color = 'var(--accent)';
+        setTimeout(() => btn.style.color = originalColor, 1000);
+      });
+    }
+
+    // Toggle fullscreen preview
+    function toggleFullscreen() {
+      const fs = document.getElementById('fullscreenPreview');
+      fs.classList.toggle('active');
+    }
+
+    // Download code
+    function downloadCode() {
+      document.getElementById('downloadModal').classList.add('active');
+    }
+
+    // Close modal
+    function closeModal() {
+      document.getElementById('downloadModal').classList.remove('active');
+    }
+
+    // Download as specific format
+    function downloadAs(format) {
+      // Save current code
+      codeStore[currentTab] = editor.value;
+      
+      if (format === 'single') {
+        // Download as single HTML file
+        const html = codeStore.html;
+        const css = codeStore.css;
+        const js = codeStore.js;
+        
+        let combined = html;
+        if (css.trim()) {
+          const styleTag = `<style>\n${css}\n</style>`;
+          combined = combined.includes('</head>') 
+            ? combined.replace('</head>', styleTag + '\n</head>')
+            : combined.replace('<body>', styleTag + '\n<body>');
+        }
+        if (js.trim()) {
+          const scriptTag = `<script>\n${js}\n<\/script>`;
+          combined = combined.includes('</body>')
+            ? combined.replace('</body>', scriptTag + '\n</body>')
+            : combined + '\n' + scriptTag;
+        }
+        
+        downloadFile(combined, 'project.html', 'text/html');
+      } else {
+        // Download as separate files
+        downloadFile(codeStore.html, 'index.html', 'text/html');
+        downloadFile(codeStore.css, 'style.css', 'text/css');
+        downloadFile(codeStore.js, 'script.js', 'text/javascript');
+      }
+      
+      closeModal();
+    }
+
+    // Helper function to download file
+    function downloadFile(content, filename, type) {
+      const blob = new Blob([content], { type: type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // Initialize resizer
+    function initResizer() {
+      const resizer = document.getElementById('resizer');
+      const editorPanel = document.getElementById('editorPanel');
+      let isResizing = false;
+      
+      resizer.addEventListener('mousedown', (e) => {
+        isResizing = true;
+        resizer.classList.add('dragging');
+        document.body.style.cursor = 'col-resize';
+        document.body.style.userSelect = 'none';
+      });
+      
+      document.addEventListener('mousemove', (e) => {
+        if (!isResizing) return;
+        
+        const containerWidth = document.body.clientWidth;
+        const newWidth = Math.max(300, Math.min(e.clientX, containerWidth - 300));
+        const percentage = (newWidth / containerWidth) * 100;
+        
+        editorPanel.style.width = percentage + '%';
+      });
+      
+      document.addEventListener('mouseup', () => {
+        isResizing = false;
+        resizer.classList.remove('dragging');
+        document.body.style.cursor = '';
+        document.body.style.userSelect = '';
+      });
+    }
+
+    // Close modal on outside click
+    document.addEventListener('click', (e) => {
+      const modal = document.getElementById('downloadModal');
+      if (e.target === modal) {
+        closeModal();
+      }
+    });
+
+    // Keyboard shortcuts for modal
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeModal();
+        const fs = document.getElementById('fullscreenPreview');
+        fs.classList.remove('active');
+      }
+    });
+  </script>
+</body>
+</html>
